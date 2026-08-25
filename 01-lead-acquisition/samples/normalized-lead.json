@@ -1,0 +1,18 @@
+{
+  "person_id": "person_example_001",
+  "first_name": "John",
+  "last_name": "Doe",
+  "full_name": "Alex Johnson",
+  "email": "alex@example.com",
+  "job_title": "CTO",
+  "linkedin_url": "https://www.linkedin.com/in/example-profile",
+  "company_name": "Example Technologies",
+  "website": "https://acme.example",
+  "industry": "Software",
+  "employee_count": 250,
+  "revenue": "25M",
+  "country": "United States",
+  "city": "New York",
+  "source": "lead_source",
+  "enrichment_status": "completed"
+}

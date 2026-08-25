@@ -1,0 +1,13 @@
+{
+  "people": [
+    {
+      "person_id": "person_example_001",
+      "first_name": "John",
+      "last_name": "Doe",
+      "job_title": "CTO",
+      "company_name": "Example Technologies",
+      "linkedin_url": "https://www.linkedin.com/in/example-profile",
+      "country": "United States"
+    }
+  ]
+}

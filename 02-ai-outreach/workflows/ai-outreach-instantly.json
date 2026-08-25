@@ -1,0 +1,2185 @@
+{
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -3344,
+        640
+      ],
+      "id": "799194ad-7309-4749-a6e1-f47a61c5ba9e",
+      "name": "When clicking 'Execute workflow'"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all();\n\nconst alreadyProcessed = rows.length > 0;\n\nreturn [{\n  json: {\n    ...$('Prepare_Lead_Payload1').item.json,\n    check_processed: alreadyProcessed\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6544,
+        816
+      ],
+      "id": "9096e986-6e45-40d9-946b-0aca2aec7c6d",
+      "name": "Check If Already Processed",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/<SPREADSHEET_ID>",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 345773386,
+          "mode": "list",
+          "cachedResultName": "Lead_Processing_Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<SPREADSHEET_ID>"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "status",
+              "lookupValue": "done"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3824,
+        640
+      ],
+      "id": "4ad490f0-7cf4-47f1-86cc-b30059bdc780",
+      "name": "Read_Processed_Log",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead = $('Edit Fields3').item.json;\nconst email = (lead.email || '').trim().toLowerCase();\n\nconst logItems = $input.all();\nconst processedEmails = new Set(\n  logItems\n    .map(i => (i.json.email || '').trim().toLowerCase())\n    .filter(Boolean)\n);\n\nconst alreadyProcessed = processedEmails.has(email);\nconsole.log(`Lead ${email} — already processed: ${alreadyProcessed}`);\n\nreturn [{\n  json: {\n    ...lead,\n    already_processed: alreadyProcessed\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4048,
+        640
+      ],
+      "id": "2cd9bb3f-3c64-4e29-9c48-3ea3634a5211",
+      "name": "Check_If_Lead_Done"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "39ed37ed-a33a-4197-9a31-8e2462bf3599",
+              "leftValue": "={{ $json.already_processed }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        4320,
+        640
+      ],
+      "id": "0c02a879-be0b-4159-8eee-7127fdc80860",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/<SPREADSHEET_ID>",
+          "__regex": "https:\\/\\/(?:drive|docs)\\.google\\.com(?:\\/.*|)\\/d\\/([0-9a-zA-Z\\-_]+)(?:\\/.*|)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 345773386,
+          "mode": "list",
+          "cachedResultName": "Lead_Processing_Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<SPREADSHEET_ID>"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $json.email }}",
+            "campaign_id": "={{ $json.campaign_id }}",
+            "status": "={{ $json.status }}",
+            "processed_at": "={{ $json.processed_at }}",
+            "error_message": "={{ $json.error_message }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "campaign_id",
+              "displayName": "campaign_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "processed_at",
+              "displayName": "processed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "error_message",
+              "displayName": "error_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        8304,
+        528
+      ],
+      "id": "13872ac1-5f9f-4544-98cf-707a39da3c6a",
+      "name": "Write_To_Log",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Mark_Lead_Done\nconst lead = $('Prepare_Lead_Payload1').item.json;\n\nreturn [{\n  json: {\n    email: lead.email || '',\n    campaign_id: lead.campaign_id || '',\n    status: 'done',\n    processed_at: new Date().toISOString(),\n    error_message: ''\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        8032,
+        432
+      ],
+      "id": "d85a5514-452e-4ae1-9e55-98be96f1e38d",
+      "name": "Mark_Lead_Done"
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead = $('Prepare_Lead_Payload1').item.json;\nconst errorData = $input.first().json;\n\nreturn [{\n  json: {\n    email: lead.email || '',\n    campaign_id: lead.campaign_id || '',\n    status: 'failed',\n    processed_at: new Date().toISOString(),\n    error_message: String(errorData.message || errorData.error || 'unknown error')\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        7840,
+        640
+      ],
+      "id": "a9cd4421-14a8-455b-b6c5-96618100b7f8",
+      "name": "Mark_Lead_Failed"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/<SPREADSHEET_ID>",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1236805537,
+          "mode": "list",
+          "cachedResultName": "test_sheet_1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<SPREADSHEET_ID>"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -3120,
+        640
+      ],
+      "id": "87cadbd0-0619-4d97-996a-336e5636e85c",
+      "name": "Client_Data1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const _items = $input.all();\nconsole.log('ALL INPUT COUNTRIES:', _items.map(x => x.json && x.json.country));\n\nconst grouped_by_country = {};\n\nfor (const item of _items) {\n  const data = item.json || {};\n  let country = data.country && typeof data.country === \"string\"\n    ? data.country.trim()\n    : \"Unknown\";\n\n  if (!country) country = \"Unknown\";\n  if (!grouped_by_country[country]) grouped_by_country[country] = [];\n\n  const entry = {\n    ...data,\n    country,\n  };\n\n  grouped_by_country[country].push(entry);\n}\n\nreturn Object.entries(grouped_by_country).map(([country, leads]) => ({\n  json: {\n    country,\n    country_normalized: country.toLowerCase().replace(/\\s+/g, \"_\"),\n    leads,\n    lead_count: Array.isArray(leads) ? leads.length : 0,\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2608,
+        640
+      ],
+      "id": "340b6a84-b2cc-4326-8b45-33ff3bdff594",
+      "name": "Code_GroupByCountry1"
+    },
+    {
+      "parameters": {
+        "operation": "getMany",
+        "returnAll": true
+      },
+      "type": "n8n-nodes-instantly.instantly",
+      "typeVersion": 1,
+      "position": [
+        -2640,
+        464
+      ],
+      "id": "897ba56b-4d36-421c-b049-50c25e68a6e3",
+      "name": "Get many campaigns",
+      "credentials": {
+        "instantlyApi": {
+          "name": "Outreach platform credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get campaigns from previous node\nconst campaignItems = $input.all();\nconsole.log('Campaigns received:', campaignItems.length);\n\n// Extract countries from campaigns - try multiple possible field paths\nfunction getCampaignCountry(campaign) {\n  const data = campaign.json || campaign;\n  \n  // Try different possible paths where country might be stored\n  const country = \n    data.country || \n    data.countryName || \n    data.country_name || \n    data.region || \n    (data.location && data.location.country) || \n    data.name || \n    '';\n  \n  if (typeof country === 'string') {\n    return country.trim().toLowerCase();\n  }\n  return '';\n}\n\n// Create set of countries from campaigns\nconst campaignCountries = new Set();\nfor (const campaign of campaignItems) {\n  const country = getCampaignCountry(campaign);\n  if (country && country !== 'unknown') {\n    campaignCountries.add(country);\n  }\n}\n\nconsole.log('Campaign countries:', Array.from(campaignCountries));\n\n// Return the campaign countries so the next node can use them\nreturn campaignItems.map(item => ({\n  json: {\n    ...item.json,\n    _campaign_countries: Array.from(campaignCountries)\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2256,
+        656
+      ],
+      "id": "72fe132d-3870-4e75-aa85-0c36e35a416e",
+      "name": "Extract Campaign Countries1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// This node needs both grouped countries AND campaign countries\n// We'll use the pinned data approach\n\nconst groupedItems = $input.all();\nconsole.log('Grouped countries received:', groupedItems.length);\n\n// Get campaign countries from the context\n// Note: You need to PIN the data from Extract Campaign Countries node\nconst allData = $input.all();\n\nif (!allData || allData.length === 0) {\n  console.log('No input received');\n  return [];\n}\n\n// Try to extract campaign countries from pinned data or from the input\nlet campaignCountries = [];\n\n// Check if campaign countries were passed in the data\nif (allData[0].json && allData[0].json._campaign_countries) {\n  campaignCountries = allData[0].json._campaign_countries;\n  console.log('Using campaign countries from input:', campaignCountries);\n} else {\n  console.log('Campaign countries not found in input');\n}\n\nconst campaignCountriesSet = new Set(campaignCountries);\n\n// Find unique countries from grouped data that are NOT in campaigns\nconst output = [];\n\nfor (const item of groupedItems) {\n  const data = item.json || {};\n  const itemCountry = String(data.country || '').trim().toLowerCase();\n  \n  if (itemCountry && itemCountry !== 'unknown') {\n    if (!campaignCountriesSet.has(itemCountry)) {\n      // This country is not in campaigns - include it\n      output.push({\n        json: {\n          country: data.country,\n          country_normalized: itemCountry,\n          lead_count: data.lead_count || 0,\n          leads: data.leads || [],\n          status: 'NEW_COUNTRY_NOT_IN_CAMPAIGNS'\n        }\n      });\n    }\n  }\n}\n\nconsole.log('Unique countries NOT in campaigns:', output.map(o => o.json.country));\nconsole.log('Total unique countries:', output.length);\n\nreturn output;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2064,
+        656
+      ],
+      "id": "3c28ecbd-2657-410d-ac39-0d361a0c4bab",
+      "name": "Compare and Filter Countries1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// n8n Code node (JavaScript)\n// More robust timezone resolver:\n// - trims + case-insensitive matching\n// - handles common aliases (\"U.S.\", \"United States of America\", \"UK\", etc.)\n// - handles minor punctuation differences\n// - falls back to default_tz if not found and flags needs_ai_fallback\n\nconst countryRaw = $json.country;\nconst leads = Array.isArray($json.leads) ? $json.leads : [];\nconst lead_count = leads.length;\n\nconst DEFAULT_TZ = \"America/Chicago\";\n\n// 1) Normalization helpers\nfunction normCountry(value) {\n  if (value === null || value === undefined) return \"\";\n  return String(value)\n    .trim()\n    .toLowerCase()\n    .replace(/\\./g, \"\")          // remove dots: \"U.S.\" -> \"us\"\n    .replace(/&/g, \"and\")\n    .replace(/\\s+/g, \" \");       // collapse spaces\n}\n\nfunction aliasCountry(c) {\n  // Map common variants to a canonical key (normalized)\n  const aliases = {\n    \"u s a\": \"usa\",\n    \"u s\": \"usa\",\n    \"us\": \"usa\",\n    \"united states of america\": \"usa\",\n    \"america\": \"usa\",\n\n    \"u k\": \"uk\",\n    \"great britain\": \"united kingdom\",\n    \"britain\": \"united kingdom\",\n    \"england\": \"united kingdom\",\n    \"scotland\": \"united kingdom\",\n    \"wales\": \"united kingdom\",\n    \"northern ireland\": \"united kingdom\",\n\n    \"uae\": \"united arab emirates\",\n  };\n\n  return aliases[c] || c;\n}\n\n// 2) Store map in normalized keys\nconst TZ_MAP = {\n  // Americas\n  \"usa\": \"America/Chicago\",\n  \"united states\": \"America/Chicago\",\n  \"canada\": \"America/Regina\",\n  \"mexico\": \"America/Chihuahua\",\n  \"brazil\": \"America/Sao_Paulo\",\n  \"argentina\": \"America/Argentina/Buenos_Aires\",\n  \"colombia\": \"America/Bogota\",\n  \"chile\": \"America/Santiago\",\n  \"uruguay\": \"America/Montevideo\",\n  \"venezuela\": \"America/Caracas\",\n  \"paraguay\": \"America/Asuncion\",\n  \"greenland\": \"America/Godthab\",\n\n  // Europe\n  \"united kingdom\": \"Europe/Isle_of_Man\",\n  \"uk\": \"Europe/Isle_of_Man\",\n  \"serbia\": \"Europe/Belgrade\",\n  \"bosnia\": \"Europe/Sarajevo\",\n  \"finland\": \"Europe/Helsinki\",\n  \"turkey\": \"Europe/Istanbul\",\n  \"romania\": \"Europe/Bucharest\",\n  \"norway\": \"Arctic/Longyearbyen\",\n  \"russia\": \"Europe/Kaliningrad\",\n\n  // Add these to TZ_MAP:\n  \"germany\": \"Europe/Berlin\",\n  \"deutschland\": \"Europe/Berlin\",\n  //\"austria\": \"Europe/Vienna\",\n  \"switzerland\": \"Europe/Zurich\",\n  \"netherlands\": \"Europe/Amsterdam\",\n  \"belgium\": \"Europe/Brussels\",\n  \"france\": \"Europe/Paris\",\n  \"spain\": \"Europe/Madrid\",\n  \"italy\": \"Europe/Rome\",\n  \"poland\": \"Europe/Warsaw\",\n  \"sweden\": \"Europe/Stockholm\",\n  //\"finland\": \"Europe/Helsinki\",\n  //\"norway\": \"Europe/Oslo\",\n  \"denmark\": \"Europe/Copenhagen\",\n  \"ireland\": \"Europe/Dublin\",\n  \"portugal\": \"Europe/Lisbon\",\n  \"greece\": \"Europe/Athens\",\n  \"czech republic\": \"Europe/Prague\",\n  \"czechia\": \"Europe/Prague\",\n  \"hungary\": \"Europe/Budapest\",\n  //\"romania\": \"Europe/Bucharest\",\n  //\"turkey\": \"Europe/Istanbul\",\n  \"ukraine\": \"Europe/Kyiv\",\n  //\"russia\": \"Europe/Moscow\",\n\n  // Africa\n  \"morocco\": \"Africa/Casablanca\",\n  \"algeria\": \"Africa/Algiers\",\n  \"namibia\": \"Africa/Windhoek\",\n  \"egypt\": \"Africa/Cairo\",\n  \"malawi\": \"Africa/Blantyre\",\n  \"libya\": \"Africa/Tripoli\",\n  \"ethiopia\": \"Africa/Addis_Ababa\",\n  \"nigeria\": \"Africa/Abidjan\",\n  \"south africa\": \"Africa/Blantyre\",\n\n  // Middle East / Asia\n  \"united arab emirates\": \"Asia/Dubai\",\n  \"lebanon\": \"Asia/Beirut\",\n  \"syria\": \"Asia/Damascus\",\n  \"israel\": \"Asia/Jerusalem\",\n  \"jordan\": \"Asia/Amman\",\n  \"iraq\": \"Asia/Baghdad\",\n  \"iran\": \"Asia/Tehran\",\n  \"yemen\": \"Asia/Aden\",\n  \"cyprus\": \"Asia/Nicosia\",\n  \"azerbaijan\": \"Asia/Baku\",\n  \"georgia\": \"Asia/Tbilisi\",\n  \"armenia\": \"Asia/Yerevan\",\n  \"afghanistan\": \"Asia/Kabul\",\n  \"pakistan\": \"Asia/Karachi\",\n  \"india\": \"Asia/Kolkata\",\n  \"sri lanka\": \"Asia/Colombo\",\n  \"nepal\": \"Asia/Kathmandu\",\n  \"bangladesh\": \"Asia/Dhaka\",\n  \"myanmar\": \"Asia/Rangoon\",\n  \"burma\": \"Asia/Rangoon\",\n  \"hong kong\": \"Asia/Hong_Kong\",\n  \"brunei\": \"Asia/Brunei\",\n  \"singapore\": \"Asia/Singapore\",\n  \"taiwan\": \"Asia/Taipei\",\n  \"japan\": \"Asia/Tokyo\",\n  \"south korea\": \"Asia/Seoul\",\n  \"korea\": \"Asia/Seoul\",\n\n  // Oceania\n  \"australia\": \"Australia/Melbourne\",\n  \"new zealand\": \"Pacific/Auckland\",\n  \"fiji\": \"Pacific/Fiji\",\n  \"samoa\": \"Pacific/Apia\",\n  \"seychelles\": \"Indian/Mahe\",\n};\n\n// 3) Resolve\nconst normalized = aliasCountry(normCountry(countryRaw));\nconst resolvedTz = TZ_MAP[normalized] || null;\n\nconsole.log(\n  \"Country raw:\", countryRaw,\n  \"| normalized:\", normalized,\n  \"| tz:\", resolvedTz || \"NOT FOUND\"\n);\n\nreturn [\n  {\n    json: {\n      country: countryRaw,\n      country_normalized: normalized,\n      leads,\n      lead_count,\n      resolved_tz: resolvedTz,\n      needs_ai_fallback: !resolvedTz,\n      default_tz: DEFAULT_TZ,\n      timezone_to_use: resolvedTz || DEFAULT_TZ,\n    },\n  },\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -176,
+        736
+      ],
+      "id": "88393820-6972-47fd-95d5-5fe9aecb43ad",
+      "name": "Timezone_Resolver1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "if-needs-ai",
+              "leftValue": "={{ $json.needs_ai_fallback }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        64,
+        720
+      ],
+      "id": "9559fd8f-0157-4ac5-a5fd-712162d9b815",
+      "name": "IF_Needs_AI_Timezone1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const VALID_TZ = [\n  \"America/Chicago\",\n  \"America/Regina\",\n  \"America/Chihuahua\",\n  \"America/Sao_Paulo\",\n  \"America/Argentina/Buenos_Aires\",\n  \"America/Bogota\",\n  \"America/Santiago\",\n  \"America/Montevideo\",\n  \"America/Caracas\",\n  \"America/Asuncion\",\n  \"America/Godthab\",\n  \"Europe/Isle_of_Man\",\n  \"Europe/Belgrade\",\n  \"Europe/Sarajevo\",\n  \"Europe/Helsinki\",\n  \"Europe/Istanbul\",\n  \"Europe/Bucharest\",\n  \"Arctic/Longyearbyen\",\n  \"Europe/Kaliningrad\",\n  \"Europe/Berlin\",\n  \"Europe/Zurich\",\n  \"Europe/Amsterdam\",\n  \"Europe/Brussels\",\n  \"Europe/Paris\",\n  \"Europe/Madrid\",\n  \"Europe/Rome\",\n  \"Europe/Warsaw\",\n  \"Europe/Stockholm\",\n  \"Europe/Copenhagen\",\n  \"Europe/Dublin\",\n  \"Europe/Lisbon\",\n  \"Europe/Athens\",\n  \"Europe/Prague\",\n  \"Europe/Budapest\",\n  \"Europe/Kyiv\",\n  \"Africa/Casablanca\",\n  \"Africa/Algiers\",\n  \"Africa/Windhoek\",\n  \"Africa/Cairo\",\n  \"Africa/Blantyre\",\n  \"Africa/Tripoli\",\n  \"Africa/Addis_Ababa\",\n  \"Africa/Abidjan\",\n  \"Asia/Dubai\",\n  \"Asia/Beirut\",\n  \"Asia/Damascus\",\n  \"Asia/Jerusalem\",\n  \"Asia/Amman\",\n  \"Asia/Baghdad\",\n  \"Asia/Tehran\",\n  \"Asia/Aden\",\n  \"Asia/Nicosia\",\n  \"Asia/Baku\",\n  \"Asia/Tbilisi\",\n  \"Asia/Yerevan\",\n  \"Asia/Kabul\",\n  \"Asia/Karachi\",\n  \"Asia/Kolkata\",\n  \"Asia/Colombo\",\n  \"Asia/Kathmandu\",\n  \"Asia/Dhaka\",\n  \"Asia/Rangoon\",\n  \"Asia/Hong_Kong\",\n  \"Asia/Brunei\",\n  \"Asia/Singapore\",\n  \"Asia/Taipei\",\n  \"Asia/Tokyo\",\n  \"Asia/Seoul\",\n  \"Australia/Melbourne\",\n  \"Pacific/Auckland\",\n  \"Pacific/Fiji\",\n  \"Pacific/Apia\",\n  \"Indian/Mahe\"\n];\n\n//const VALID_TZ = [ ... ]; // your array here\n\n// Directly pull timezone from Information Extractor result\n\n// Get the timezone string from the correct location in your input\nconst aiResponseRaw = $json.output && $json.output.TimeZone\n    ? $json.output.TimeZone\n    : ($input.first().json.text || '');\n\nconst aiResponse = aiResponseRaw.trim().replace(/^['\"]|['\"]$/g, '');\nconst isValid = VALID_TZ.includes(aiResponse);\n\nconst timezoneResolverData = $('Timezone_Resolver1').item.json;\n\nconst finalTz = isValid\n  ? aiResponse\n  : (\n      timezoneResolverData.resolved_tz\n      || timezoneResolverData.default_tz\n      || 'Europe/London'\n    ); \n\nreturn [{\n  json: {\n    ...timezoneResolverData,\n    ai_proposed_tz: aiResponse,\n    resolved_tz: finalTz,\n    timezone_to_use: finalTz,\n    needs_ai_fallback: !isValid,\n    tz_source: isValid ? 'ai' : 'default_fallback'\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        912,
+        912
+      ],
+      "id": "b395e8b2-d11c-4d62-8d26-c55d96599aa7",
+      "name": "Validate_AI_Timezone1"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { ...$json, tz_source: 'map_lookup' } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        368,
+        496
+      ],
+      "id": "54a1fe13-0ca8-485a-8bb6-40a054762fef",
+      "name": "TZ_Direct_Pass1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const country = $json.country;\nconst timezone = $json.timezone_to_use || 'America/Chicago';\nconst leads = $json.leads;\nconst tz_source = $json.tz_source || 'unknown';\nconsole.log('=== CREATING CAMPAIGN ===', country, '| TZ:', timezone, '| Leads:', leads.length);\nreturn [{ json: { country, timezone, tz_source, leads, lead_count: leads.length } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1184,
+        512
+      ],
+      "id": "18fcad85-1c3f-4c28-94ff-98af72a0c19c",
+      "name": "Prep_Campaign_Create1"
+    },
+    {
+      "parameters": {
+        "text": "=Given this country name: \"{{ $json.country }}\"\n\nChoose the best timezone from the list below. You MUST output ONLY one value from this list. Do not output anything else.\n\nAllowed Timezones (Instantly):\nEtc/GMT+12, Etc/GMT+11, Etc/GMT+10, America/Anchorage, America/Dawson, America/Creston, America/Chihuahua, America/Boise, America/Belize, America/Chicago, America/Bahia_Banderas, America/Regina, America/Bogota, America/Detroit, America/Indiana/Marengo, America/Caracas, America/Asuncion, America/Glace_Bay, America/Campo_Grande, America/Anguilla, America/Santiago, America/St_Johns, America/Sao_Paulo, America/Argentina/La_Rioja, America/Araguaina, America/Godthab, America/Montevideo, America/Bahia, America/Noronha, America/Scoresbysund, Atlantic/Cape_Verde, Africa/Casablanca, America/Danmarkshavn, Europe/Isle_of_Man, Atlantic/Canary, Africa/Abidjan, Arctic/Longyearbyen, Europe/Belgrade, Africa/Ceuta, Europe/Sarajevo, Africa/Algiers, Africa/Windhoek, Asia/Nicosia, Asia/Beirut, Africa/Cairo, Asia/Damascus, Europe/Bucharest, Africa/Blantyre, Europe/Helsinki, Europe/Istanbul, Asia/Jerusalem, Africa/Tripoli, Asia/Amman, Asia/Baghdad, Europe/Kaliningrad, Asia/Aden, Africa/Addis_Ababa, Europe/Kirov, Europe/Astrakhan, Asia/Tehran, Asia/Dubai, Asia/Baku, Indian/Mahe, Asia/Tbilisi, Asia/Yerevan, Asia/Kabul, Antarctica/Mawson, Asia/Yekaterinburg, Asia/Karachi, Asia/Kolkata, Asia/Colombo, Asia/Kathmandu, Antarctica/Vostok, Asia/Dhaka, Asia/Rangoon, Antarctica/Davis, Asia/Novokuznetsk, Asia/Hong_Kong, Asia/Krasnoyarsk, Asia/Brunei, Australia/Perth, Asia/Taipei, Asia/Choibalsan, Asia/Irkutsk, Asia/Dili, Asia/Pyongyang, Australia/Adelaide, Australia/Darwin, Australia/Brisbane, Australia/Melbourne, Antarctica/DumontDUrville, Australia/Currie, Asia/Chita, Antarctica/Macquarie, Asia/Sakhalin, Pacific/Auckland, Etc/GMT-12, Pacific/Fiji, Asia/Anadyr, Asia/Kamchatka, Etc/GMT-13, Pacific/Apia\n\nIf the country is in Europe and you’re unsure, return \"Europe/Belgrade\".\nIf the country is in Africa and you’re unsure, return \"Africa/Abidjan\".\nIf the country is in Asia and you’re unsure, return \"Asia/Kolkata\".\nIf the country is in the Americas and you’re unsure, return \"America/Chicago\".\nIf unknown, return \"Europe/Belgrade\".\n\nOutput ONLY the timezone string and the leadsfrom the input",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "TimeZone",
+              "description": "The value from the country name which best suits the country I passed",
+              "required": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        480,
+        768
+      ],
+      "id": "f48e1ab4-0c0b-4cea-9279-76fd83b0164e",
+      "name": "Information Extractor1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "if-campaign-found",
+              "leftValue": "={{ $json.campaign_found }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -640,
+        448
+      ],
+      "id": "860a99ea-3056-41d4-80ae-8d2ee7c47874",
+      "name": "IF_Campaign_Exists1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const checkData = $('Check_Campaign_Exists1').item.json;\n\n// ✅ FIX: double-sanitize ID here too — strip any leading '='\nconst rawId = checkData.campaign_id;\nconst cleanId = rawId ? String(rawId).replace(/^=+/, '').trim() : null;\n\nconst UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;\nif (!cleanId || !UUID_RE.test(cleanId)) {\n  throw new Error(`❌ Campaign ID is not a valid UUID: \"${rawId}\" → cleaned: \"${cleanId}\"`);\n}\n\nconsole.log('Campaign already exists for:', checkData.country, '| Clean ID:', cleanId);\n\nreturn [{\n  json: {\n    country: checkData.country,\n    leads: checkData.leads,\n    lead_count: checkData.lead_count,\n    active_campaign_id: cleanId,\n    campaign_status: 'already_existed'\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -96,
+        96
+      ],
+      "id": "5ac84c76-2ad5-4241-9be7-15a736a6bfc3",
+      "name": "Campaign_Already_Existed1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const country = $json.country;\nconst leads = $json.leads;\n\n// Access campaigns from the Get_All_Campaigns node!\nconst allCampaigns = $node[\"Get_All_Campaigns1\"].json.items || [];\n\nconst allCampaignNames = allCampaigns.map(c => c.name || '').filter(Boolean);\n\nconst match = Array.isArray(allCampaigns)\n  ? allCampaigns.find(c => c.name === country)\n  : null;\n\nconst rawId = match && match.id ? match.id : null;\nconst cleanId = rawId ? String(rawId).replace(/^=+/, '').trim() : null;\n\nreturn [{\n  json: {\n    country: country || '',\n    leads: Array.isArray(leads) ? leads : [],\n    lead_count: Array.isArray(leads) ? leads.length : 0,\n    campaign_found: !!match,\n    campaign_id: cleanId,\n    all_campaign_names: allCampaignNames\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -896,
+        576
+      ],
+      "id": "96a0de3b-9b1f-44d4-8f3b-6fc7017964b6",
+      "name": "Check_Campaign_Exists1"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -1136,
+        560
+      ],
+      "id": "fe6f59ae-3a0c-4a1c-a302-12467a42f5ec",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "operation": "getMany"
+      },
+      "type": "n8n-nodes-instantly.instantly",
+      "typeVersion": 1,
+      "position": [
+        -1376,
+        768
+      ],
+      "id": "780a6a54-a542-41cc-a62c-d3ed8499c1d7",
+      "name": "Get_All_Campaigns1",
+      "credentials": {
+        "instantlyApi": {
+          "name": "Outreach platform credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 1
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -1632,
+        768
+      ],
+      "id": "d9439bf3-1d98-411c-bdea-3e57e69f36ae",
+      "name": "Wait6",
+      "webhookId": "f459418e-229d-4d64-a5e8-82ec07899390"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst allLeads = [];\n\nfor (const item of items) {\n  const leads = Array.isArray(item.json.leads) ? item.json.leads : [];\n\n  let campaignId = \"\";\n\n  // Case 1: New campaign — read from create_campaign node directly\n  try {\n    const created = $('create_campaign1').first().json;\n    if (created?.id) {\n      campaignId = String(created.id).replace(/^=+/, '').trim();\n      console.log('✅ Case 1 - New campaign ID:', campaignId);\n    }\n  } catch(e) {\n    console.log('Case 1 skipped');\n  }\n\n  // Case 2: Existing campaign\n  if (!campaignId) {\n    try {\n      const existing = $('Campaign_Already_Existed1').first().json;\n      if (existing?.active_campaign_id) {\n        campaignId = String(existing.active_campaign_id).replace(/^=+/, '').trim();\n        console.log('✅ Case 2 - Existing campaign ID:', campaignId);\n      }\n    } catch(e) {\n      console.log('Case 2 skipped');\n    }\n  }\n\n  // Case 3: Fallback\n  if (!campaignId) {\n    campaignId = item.json.active_campaign_id || item.json.id || \"\";\n    console.log('⚠️ Case 3 - Fallback ID:', campaignId);\n  }\n\n  for (const lead of leads) {\n    allLeads.push({\n      ...lead,\n      active_campaign_id: campaignId,\n    });\n  }\n}\n\nreturn allLeads.map(lead => ({ json: lead }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2432,
+        384
+      ],
+      "id": "00d6317d-ea46-4545-9e4b-9d294dc023fd",
+      "name": "Lead_data_collection1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "39d99b26-be3f-4f25-bc01-983005a0010d",
+              "name": "first_name",
+              "value": "={{ $json.first_name }}",
+              "type": "string"
+            },
+            {
+              "id": "10d3160e-b6e1-45bc-98ac-6fe36e32cbf3",
+              "name": "last_name",
+              "value": "={{ $json.last_name }}",
+              "type": "string"
+            },
+            {
+              "id": "f983e090-e08e-4f6c-86c9-21106d990c18",
+              "name": "seniority",
+              "value": "={{ $json.seniority }}",
+              "type": "string"
+            },
+            {
+              "id": "6e492aaa-4124-4cb9-9848-9edb6ba7be9f",
+              "name": "industry",
+              "value": "={{ $json.orgIndustry }}",
+              "type": "string"
+            },
+            {
+              "id": "f30bdb67-d488-4bc4-8b98-f0a8e59810c9",
+              "name": "person_linkedin",
+              "value": "={{ $json.person_linkedin }}",
+              "type": "string"
+            },
+            {
+              "id": "6fa65c9d-563a-47f7-ac46-c2c771d7d653",
+              "name": "company_website",
+              "value": "={{ $json.company_website }}",
+              "type": "string"
+            },
+            {
+              "id": "9af0c911-0442-4922-a029-b3b64ce49535",
+              "name": "city",
+              "value": "={{ $json.city }}",
+              "type": "string"
+            },
+            {
+              "id": "3301c4c8-edcc-4f78-98ed-55fd912657a3",
+              "name": "state",
+              "value": "={{ $json.state }}",
+              "type": "string"
+            },
+            {
+              "id": "0b4c445c-82bd-482f-9939-3dcdc7ef95f4",
+              "name": "company_description",
+              "value": "={{ $json.company_industry }}",
+              "type": "string"
+            },
+            {
+              "id": "9bfbb460-03cf-48e4-99ae-6b65cadb840a",
+              "name": "company_industry",
+              "value": "={{ $json.company_industry }}",
+              "type": "string"
+            },
+            {
+              "id": "52ac20b3-9e6f-40b0-bad4-5ea6bdb73af9",
+              "name": "campaign_id",
+              "value": "={{ $json.active_campaign_id }}",
+              "type": "string"
+            },
+            {
+              "id": "1a44ffff-7853-42d0-bf99-dbe8dcf3230d",
+              "name": "country",
+              "value": "={{ $json.country }}",
+              "type": "string"
+            },
+            {
+              "id": "0e5112ea-5779-4907-b2bb-b32b84c1492b",
+              "name": "email",
+              "value": "={{ $json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "f115e95e-3e41-4701-b5dd-90c550e2b6f4",
+              "name": "job_title",
+              "value": "={{ $json.job_title }}",
+              "type": "string"
+            },
+            {
+              "id": "c27a67dd-3324-46bf-87e9-7f7e6614ccd8",
+              "name": "company_name",
+              "value": "={{ $json.company_name }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2960,
+        608
+      ],
+      "id": "e802a31e-33ff-40ce-afeb-68c9f61ed9bd",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const allowed = [\n  \"Etc/GMT+12\",\"Etc/GMT+11\",\"Etc/GMT+10\",\"America/Anchorage\",\"America/Dawson\",\n  \"America/Creston\",\"America/Chihuahua\",\"America/Boise\",\"America/Belize\",\n  \"America/Chicago\",\"America/Bahia_Banderas\",\"America/Regina\",\"America/Bogota\",\n  \"America/Detroit\",\"America/Indiana/Marengo\",\"America/Caracas\",\"America/Asuncion\",\n  \"America/Glace_Bay\",\"America/Campo_Grande\",\"America/Anguilla\",\"America/Santiago\",\n  \"America/St_Johns\",\"America/Sao_Paulo\",\"America/Argentina/La_Rioja\",\n  \"America/Araguaina\",\"America/Godthab\",\"America/Montevideo\",\"America/Bahia\",\n  \"America/Noronha\",\"America/Scoresbysund\",\"Atlantic/Cape_Verde\",\"Africa/Casablanca\",\n  \"America/Danmarkshavn\",\"Europe/Isle_of_Man\",\"Atlantic/Canary\",\"Africa/Abidjan\",\n  \"Arctic/Longyearbyen\",\"Europe/Belgrade\",\"Africa/Ceuta\",\"Europe/Sarajevo\",\n  \"Africa/Algiers\",\"Africa/Windhoek\",\"Asia/Nicosia\",\"Asia/Beirut\",\"Africa/Cairo\",\n  \"Asia/Damascus\",\"Europe/Bucharest\",\"Africa/Blantyre\",\"Europe/Helsinki\",\n  \"Europe/Istanbul\",\"Asia/Jerusalem\",\"Africa/Tripoli\",\"Asia/Amman\",\"Asia/Baghdad\",\n  \"Europe/Kaliningrad\",\"Asia/Aden\",\"Africa/Addis_Ababa\",\"Europe/Kirov\",\n  \"Europe/Astrakhan\",\"Asia/Tehran\",\"Asia/Dubai\",\"Asia/Baku\",\"Indian/Mahe\",\n  \"Asia/Tbilisi\",\"Asia/Yerevan\",\"Asia/Kabul\",\"Antarctica/Mawson\",\n  \"Asia/Yekaterinburg\",\"Asia/Karachi\",\"Asia/Kolkata\",\"Asia/Colombo\",\n  \"Asia/Kathmandu\",\"Antarctica/Vostok\",\"Asia/Dhaka\",\"Asia/Rangoon\",\n  \"Antarctica/Davis\",\"Asia/Novokuznetsk\",\"Asia/Hong_Kong\",\"Asia/Krasnoyarsk\",\n  \"Asia/Brunei\",\"Australia/Perth\",\"Asia/Taipei\",\"Asia/Choibalsan\",\n  \"Asia/Irkutsk\",\"Asia/Dili\",\"Asia/Pyongyang\",\"Australia/Adelaide\",\n  \"Australia/Darwin\",\"Australia/Brisbane\",\"Australia/Melbourne\",\n  \"Antarctica/DumontDUrville\",\"Australia/Currie\",\"Asia/Chita\",\n  \"Antarctica/Macquarie\",\"Asia/Sakhalin\",\"Pacific/Auckland\",\"Etc/GMT-12\",\n  \"Pacific/Fiji\",\"Asia/Anadyr\",\"Asia/Kamchatka\",\"Etc/GMT-13\",\"Pacific/Apia\"\n];\n\nconst tzMap = {\n  \"Europe/Vienna\": \"Europe/Belgrade\"\n};\n\nconst proposed = $json.timezone;\nconst mapped = tzMap[proposed] || proposed;\n\nreturn [{\n  json: {\n    ...$json,\n    timezone_fixed: allowed.includes(mapped) ? mapped : \"Europe/Belgrade\"\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1408,
+        640
+      ],
+      "id": "65ef0404-62b7-4188-a586-8f427f20f7dc",
+      "name": "match_instantly_TZ1"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const lead = $json;\nconst safe = (v, fallback=\"\") => (v && String(v).trim()) || fallback;\n\nreturn {\n  first_name: safe(lead.first_name, \"there\"),\n  last_name: safe(lead.last_name, \"\"),\n  job_title: safe(lead.job_title, \"leader\"),\n  seniority: safe(lead.seniority, \"\"),\n  company_name: safe(lead.company_name, \"your company\"),\n  company_description: safe(lead.company_description, \"\"),\n  company_website: safe(lead.company_website, \"\"),\n  person_linkedin: safe(lead.person_linkedin, \"\"),\n  company_industry: safe(lead.company_industry, \"\"),\n  email: safe(lead.email, \"\"),\n  campaign_id: safe(lead.campaign_id, \"\"),\n  city: safe(lead.city, \"\"),\n  state: safe(lead.state, \"\"),\n  country: safe(lead.country, \"\")\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4512,
+        800
+      ],
+      "id": "c3567ead-9d95-4c7e-92ee-cc6edd0145ba",
+      "name": "Build_Email_Context1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze this person's profile and extract the most relevant information:\n                \n{ first_name:{{ $json.first_name }}\nlast_name:{{ $json.last_name }}\njob_title:{{ $json.job_title }}\nseniority:{{ $json.seniority }}\ncomapany_name:{{ $json.company_name }}\ncompany_description:{{ $json.company_description }} company_website:{{ $json.company_website }}\nperson_linkedin:{{ $json.person_linkedin }}\ncompany_industry:{{ $json.company_industry }}\n}\n\nVisit the provided links if available to gather additional context about the user and company.\n\nProvide a brief summary (max 500 words) about the person and company. Be concise with token usage.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        4944,
+        800
+      ],
+      "id": "1e661e81-3b2a-4aac-8baf-b6e3bd2591af",
+      "name": "person_context_generator1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ── Helpers ──────────────────────────────────────────────\nfunction safe(value, fallback = '') {\n  if (value === null || value === undefined) return fallback;\n  const str = String(value).trim();\n  return str || fallback;\n}\n\nfunction isValidUUID(id) {\n  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i\n    .test(String(id || '').trim());\n}\n\nfunction isValidEmail(email) {\n  return /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(String(email || '').trim());\n}\n\n// ── Read from Template_Email_Generator ───────────────────\nlet templateData, campaignId;\n\ntry {\n  templateData = $('Template_Email_Generator').item.json;\n  campaignId   = templateData.campaign_id;\n} catch (err) {\n  throw new Error(`Failed to read upstream node data: ${err.message}`);\n}\n\n// ── Validate critical fields ──────────────────────────────\nconst cleanCampaignId = String(campaignId || '').replace(/^=+/, '').trim();\n\nif (!isValidEmail(templateData.email)) {\n  throw new Error(`Invalid or missing email: \"${templateData.email}\"`);\n}\n\nif (!isValidUUID(cleanCampaignId)) {\n  throw new Error(`Invalid campaign_id: \"${campaignId}\"`);\n}\n\n// ── Extract email content ─────────────────────────────────\nconst emailContent = {\n  main_email_introduction:      safe(templateData.main_email_introduction),\n  main_email_value_proposition: safe(templateData.main_email_value_proposition),\n  main_email_call_to_action:    safe(templateData.main_email_call_to_action),\n  followup_1_introduction:      safe(templateData.followup_1_introduction),\n  followup_1_value_proposition: safe(templateData.followup_1_value_proposition),\n  followup_1_call_to_action:    safe(templateData.followup_1_call_to_action),\n  followup_2_introduction:      safe(templateData.followup_2_introduction),\n  followup_2_value_proposition: safe(templateData.followup_2_value_proposition),\n  followup_2_call_to_action:    safe(templateData.followup_2_call_to_action),\n  followup_3_introduction:      safe(templateData.followup_3_introduction),\n  followup_3_value_proposition: safe(templateData.followup_3_value_proposition),\n  followup_3_call_to_action:    safe(templateData.followup_3_call_to_action),\n};\n\n// Warn if any email content is empty\nconst emptyFields = Object.entries(emailContent)\n  .filter(([_, v]) => !v)\n  .map(([k]) => k);\n\nif (emptyFields.length > 0) {\n  console.warn('⚠️ Empty email fields:', emptyFields.join(', '));\n}\n\n// ── Build final payload ───────────────────────────────────\nconsole.log('✅ Preparing lead:', templateData.email, '| Campaign:', cleanCampaignId);\n\nreturn [{\n  json: {\n    // Lead identity\n    email:        safe(templateData.email),\n    first_name:   safe(templateData.first_name,   'there'),\n    last_name:    safe(templateData.last_name),\n    company_name: safe(templateData.company_name, 'your company'),\n    job_title:    safe(templateData.job_title),\n    city:         safe(templateData.city),\n    state:        safe(templateData.state),\n    country:      safe(templateData.country),\n    campaign_id:  cleanCampaignId,\n\n    // Email content\n    ...emailContent,\n\n    // Metadata\n    _prepared_at: new Date().toISOString(),\n    _lead_source: 'template_v1'\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5904,
+        800
+      ],
+      "id": "c4f91120-2b58-4738-98fd-09ad2f9693d0",
+      "name": "Prepare_Lead_Payload1"
+    },
+    {
+      "parameters": {
+        "resource": "lead",
+        "operation": "addToCampaign",
+        "campaign": {
+          "__rl": true,
+          "value": "={{ $node[\"Prepare_Lead_Payload1\"].json.campaign_id }}",
+          "mode": "id"
+        },
+        "email": "={{ $node[\"Prepare_Lead_Payload1\"].json.email }}",
+        "firstName": "={{ $node[\"Prepare_Lead_Payload1\"].json.first_name }}",
+        "lastName": "={{ $node[\"Prepare_Lead_Payload1\"].json.last_name }}",
+        "personalization": "NA",
+        "customFields": {
+          "customFieldValues": {
+            "field": [
+              {
+                "key": "main_email_introduction",
+                "value": "={{ $node[\"Prepare_Lead_Payload1\"].json.main_email_introduction }}"
+              },
+              {
+                "key": "main_email_value_proposition",
+                "value": "={{ $node[\"Prepare_Lead_Payload1\"].json.main_email_value_proposition }}"
+              },
+              {
+                "key": "main_email_call_to_action",
+                "value": "={{ $node[\"Prepare_Lead_Payload1\"].json.main_email_call_to_action }}"
+              },
+              {
+                "key": "followup_1_introduction",
+                "value": "={{ $node[\"Prepare_Lead_Payload1\"].json.followup_1_introduction }}"
+              },
+              {
+                "key": "followup_1_value_proposition",
+                "value": "={{ $node[\"Prepare_Lead_Payload1\"].json.followup_1_value_proposition }}"
+              },
+              {
+                "key": "followup_1_call_to_action",
+                "value": "={{ $node[\"Prepare_Lead_Payload1\"].json.followup_1_call_to_action }}"
+              },
+              {
+                "key": "followup_2_introduction",
+                "value": "={{ $node[\"Prepare_Lead_Payload1\"].json.followup_2_introduction }}"
+              },
+              {
+                "key": "followup_2_value_proposition",
+                "value": "={{ $node[\"Prepare_Lead_Payload1\"].json.followup_2_value_proposition }}"
+              },
+              {
+                "key": "followup_2_call_to_action",
+                "value": "={{ $node[\"Prepare_Lead_Payload1\"].json.followup_2_call_to_action }}"
+              },
+              {
+                "key": "followup_3_introduction",
+                "value": "={{ $node[\"Prepare_Lead_Payload1\"].json.followup_3_introduction }}"
+              },
+              {
+                "key": "followup_3_value_proposition",
+                "value": "={{ $node[\"Prepare_Lead_Payload1\"].json.followup_3_value_proposition }}"
+              },
+              {
+                "key": "followup_3_call_to_action",
+                "value": "={{ $node[\"Prepare_Lead_Payload1\"].json.followup_3_call_to_action }}"
+              },
+              {
+                "key": "=crm_record_id",
+                "value": "={{ $json.crm_record_id }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-instantly.instantly",
+      "typeVersion": 1,
+      "position": [
+        7376,
+        576
+      ],
+      "id": "da64f5b0-dc30-47ea-98a4-289386248ff6",
+      "name": "Add lead to campaign",
+      "credentials": {
+        "instantlyApi": {
+          "name": "Outreach platform credential"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "language": "pythonNative",
+        "pythonCode": "# ---------- Helpers ----------\ndef safe(val, fallback=\"\"):\n    if val is None:\n        return fallback\n    s = str(val).strip()\n    return s if s else fallback\n\ndef replace_placeholders(text, data):\n    out = text\n    for k, v in data.items():\n        out = out.replace(\"{{\" + k + \"}}\", safe(v))\n    return out\n\ndef email_format():\n    return [\n        \"<p>{{main_email_introduction}}<br></p><p>{{main_email_value_proposition}}<br></p><p>{{main_email_call_to_action}}<br></p><p>--<br><br><br>Warm Regards,<br>{{sender_name}} | {{sender_role}}<br>Buisness Team | {{company_name}}<br>M: {{sender_contact}}</p>\",\n\n        \"<p>{{followup_1_introduction}}<br></p><p>{{followup_1_value_proposition}}<br></p><p>{{followup_1_call_to_action}}<br></p><p>--<br><br><br>Warm Regards,<br>{{sender_name}} | {{sender_role}}<br>Buisness Team | {{company_name}}<br>M: {{sender_contact}}</p>\",\n\n       \"<p>{{followup_2_introduction}}<br></p><p>{{followup_2_value_proposition}}<br></p><p>{{followup_2_call_to_action}}<br></p><p>--<br><br><br>Warm Regards,<br>{{sender_name}} | {{sender_role}}<br>Buisness Team | {{company_name}}<br>M: {{sender_contact}}</p>\",\n\n     \"<p>{{followup_3_introduction}}<br></p><p>{{followup_3_value_proposition}}<br></p><p>{{followup_3_call_to_action}}<br></p><p>--<br><br><br>Warm Regards,<br>{{sender_name}} | {{sender_role}}<br>Buisness Team | {{company_name}}<br>M: {{sender_contact}}</p>\",\n\n      \n    ]\n\n# ---------- Input ----------\ndata = _items[0][\"json\"]\n\ncountry_name = safe(data.get(\"country_name\") or data.get(\"country\"), \"Unknown Campaign\")\ntimezone = safe(data.get(\"timezone_fixed\"), \"Etc/GMT\")\n\ntemplates = email_format()\nsteps = []\n\nfor body in templates:\n    subject = safe(data.get(\"random_subject\"), \"60% of bank AI projects fail. Here's the real reason\")\n    filled_body = replace_placeholders(body, data)\n\n    # ✅ Keep plain newlines — NO <br> conversion\n    # Normalize line endings only\n    filled_body = filled_body.replace(\"\\r\\n\", \"\\n\").strip()\n\n    if not filled_body:\n        filled_body = \"Hello,\\n\\nFollowing up.\\n\\nRegards\"\n\n    steps.append({\n        \"type\": \"email\",\n        \"delay\": 1,\n        \"delay_unit\": \"days\",\n        \"variants\": [\n            {\n                \"subject\": subject,\n                \"body\": filled_body\n            }\n        ]\n    })\n\ncampaign_payload = {\n    \"name\": country_name,\n    \"campaign_schedule\": {\n        \"schedules\": [\n            {\n                \"name\": f\"{country_name} Business Hours\",\n                \"timing\": {\"from\": \"10:00\", \"to\": \"19:00\"},\n                \"days\": {\n                    \"0\": False,\n                    \"1\": True,\n                    \"2\": True,\n                    \"3\": True,\n                    \"4\": True,\n                    \"5\": True,\n                    \"6\": False\n                },\n                \"timezone\": timezone\n            }\n        ]\n    },\n    \"sequences\": [{\"steps\": steps}]\n}\n\nreturn [{\"json\": campaign_payload}]"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1824,
+        640
+      ],
+      "id": "41b1a6f8-c2ae-4e44-af01-888ea4a81dd5",
+      "name": "Build Campaign Payload1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const subjects = [\n  \"60% of bank AI projects fail. Here's the real reason\",\n  \"Building AI initiatives that deliver measurable business value\",\n  \"AI implementation Opportunity every banking leader should know\",\n  \"Practical insights for scaling AI in banking\",\n  \"Helping banks accelerate AI adoption with confidence\",\n  \"Unlocking greater value from AI investments\",\n  \"Turning AI initiatives into measurable business outcomes\"\n];\n\n// Pick a random subject\nconst randomIndex = Math.floor(Math.random() * subjects.length);\nconst subject = subjects[randomIndex];\n\nconsole.log(`Selected subject (${randomIndex}): ${subject}`);\n\nreturn [\n  {\n    json: {\n      ...$json,\n      random_subject: subject\n    }\n  }\n];\n\n// Fixed subject (no randomness)\n//const subject = \"60% of bank AI projects fail. Here's the real reason\";\n\n//return [\n//  {\n//    json: {\n//      ...$json,\n//      random_subject: subject\n//    }\n//  }\n//];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1616,
+        640
+      ],
+      "id": "a0c5b6b1-ad21-41ed-923c-3ba1cb30e78d",
+      "name": "random_subject1"
+    },
+    {
+      "parameters": {
+        "jsCode": "if ($json.country && !$json.name) {\n  $json.name = $json.country;\n}\nreturn [{ json: $json }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2016,
+        640
+      ],
+      "id": "f15fb0fa-0687-4484-ad34-8c06aded719b",
+      "name": "country_mapping1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -1888,
+        640
+      ],
+      "id": "1834a7f2-a6d5-4e1a-a374-3c9005e58dca",
+      "name": "Loop Over countries1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.instantly.ai/api/v2/campaigns",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "instantlyApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer <OUTREACH_API_TOKEN>"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "name",
+              "value": "={{ $json.name }}"
+            },
+            {
+              "name": "campaign_schedule",
+              "value": "={{ $json.campaign_schedule }}"
+            },
+            {
+              "name": "country",
+              "value": "={{ $json.name }}"
+            },
+            {
+              "name": "sequences",
+              "value": "={{ $json.sequences }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2208,
+        624
+      ],
+      "id": "c53fa113-0041-441e-81b0-a1c8b3bfc1f7",
+      "name": "create_campaign1",
+      "credentials": {
+        "instantlyApi": {
+          "name": "Outreach platform credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        4944,
+        1008
+      ],
+      "id": "50725238-1475-44a6-be4c-a3324eef75c5",
+      "name": "Groq Chat Model8",
+      "credentials": {
+        "groqApi": {
+          "name": "LLM provider credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        4736,
+        800
+      ],
+      "id": "1573c543-5f42-464d-9d7b-87c9871451a8",
+      "name": "Wait11",
+      "webhookId": "1cf1964d-8469-4440-a8dd-bbf110ebbc6a"
+    },
+    {
+      "parameters": {
+        "operation": "launch",
+        "campaignId": {
+          "__rl": true,
+          "value": "={{ $json.campaign_id }}",
+          "mode": "id"
+        }
+      },
+      "type": "n8n-nodes-instantly.instantly",
+      "typeVersion": 1,
+      "position": [
+        4224,
+        400
+      ],
+      "id": "33199f5d-5dfb-4972-840a-0d6771d3b0ad",
+      "name": "Launch a campaign1",
+      "credentials": {
+        "instantlyApi": {
+          "name": "Outreach platform credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const allItems = $input.all();\n\nconst seenIds = new Set();\nconst uniqueCampaigns = [];\n\nfor (const item of allItems) {\n  const data = item.json || {};\n  \n  const campaignId = \n    data.campaign ||\n    data.campaign_id ||\n    data.active_campaign_id ||\n    null;\n\n  const cleanId = campaignId \n    ? String(campaignId).replace(/^=+/, '').trim() \n    : null;\n\n  const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;\n\n  if (cleanId && UUID_RE.test(cleanId) && !seenIds.has(cleanId)) {\n    seenIds.add(cleanId);\n    uniqueCampaigns.push({\n      json: {\n        campaign_id: cleanId\n      }\n    });\n  }\n}\n\nconsole.log('Unique campaigns to launch:', uniqueCampaigns.length);\nreturn uniqueCampaigns;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3952,
+        384
+      ],
+      "id": "36dc2e13-c74d-4b73-9cc6-d0c2d81b1824",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "options": {
+          "reset": false
+        }
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        3344,
+        416
+      ],
+      "id": "62557182-5b52-4e66-8f16-008fed8970b8",
+      "name": "Loop Over Items1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const campaignData = $input.first().json;\nconst prepData = $('Prep_Campaign_Create1').first().json;\n\nconst campaignId = campaignData?.id || \"\";\nconst leads = Array.isArray(prepData?.leads) ? prepData.leads : [];\nconst country = prepData?.country || \"\";\n\nconsole.log('New campaign ID:', campaignId, '| Country:', country);\n\nreturn [{\n  json: {\n    country,\n    leads,\n    lead_count: leads.length,\n    active_campaign_id: campaignId\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2432,
+        624
+      ],
+      "id": "24069891-c5c4-4c94-a7b6-53e0236d13fe",
+      "name": "inject_campaign_id1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst out = [];\n\nfor (const item of items) {\n  const campaignId = item.json.active_campaign_id || item.json.id || \"\";\n  out.push({ json: { ...item.json, active_campaign_id: campaignId } });\n}\n\nreturn out;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2752,
+        608
+      ],
+      "id": "f6385f57-51f8-4352-b0a7-a47babc51f8a",
+      "name": "flatten_leads1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "17b0c12e-506f-400c-b1ab-363b85b304a4",
+              "name": "first_name",
+              "value": "={{ $json.first_name }}",
+              "type": "string"
+            },
+            {
+              "id": "80987c28-39cd-4351-82e8-7d60ace71413",
+              "name": "=last_name",
+              "value": "={{ $json.last_name }}",
+              "type": "string"
+            },
+            {
+              "id": "91e1fbce-5954-45fe-9bff-c06c6f97bc27",
+              "name": "job_title",
+              "value": "={{ $json.job_title }}",
+              "type": "string"
+            },
+            {
+              "id": "35e8f9fa-dce6-4475-88b2-dd4ca9705325",
+              "name": "=seniority",
+              "value": "={{ $json.seniority}}",
+              "type": "string"
+            },
+            {
+              "id": "e1a5342b-4d83-41a2-bb77-a2b75d22a967",
+              "name": "company_name",
+              "value": "={{ $json.company_name }}",
+              "type": "string"
+            },
+            {
+              "id": "944788a3-c290-48d5-a7ee-b4cd85afe1d8",
+              "name": "company_description",
+              "value": "={{ $json.company_description ||\"\"}}",
+              "type": "string"
+            },
+            {
+              "id": "5ba8a3b7-0dec-400e-8187-42855187c939",
+              "name": "company_website",
+              "value": "={{ $json.company_website ||\"\"}}",
+              "type": "string"
+            },
+            {
+              "id": "12563dd5-fcaa-4546-a29d-e844fddead9a",
+              "name": "person_linkedin",
+              "value": "={{ $json.person_linkedin ||\"\"}}",
+              "type": "string"
+            },
+            {
+              "id": "7b3d348d-bc4b-4051-9f2d-998a8d59a83c",
+              "name": "company_industry",
+              "value": "={{ $json.company_industry ||\"\"}}",
+              "type": "string"
+            },
+            {
+              "id": "770184fc-576e-426d-a551-3a7a2cc4bda3",
+              "name": "email",
+              "value": "={{ $json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "fac8d83f-281c-496f-a347-cafc273de99a",
+              "name": "=campaign_id",
+              "value": "={{ $json.campaign_id || $json.id || \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "7ace45f5-8dd3-4ed4-852a-b0aa69580d20",
+              "name": "city",
+              "value": "={{ $json.city ||\"\"}}",
+              "type": "string"
+            },
+            {
+              "id": "ac6aebd3-62e1-494f-9e5a-302842f99a39",
+              "name": "state",
+              "value": "={{ $json.state }}",
+              "type": "string"
+            },
+            {
+              "id": "b716365a-7404-4554-b290-9d19b99f6631",
+              "name": "country",
+              "value": "={{ $json.country ||\"\"}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3616,
+        560
+      ],
+      "id": "d87b67ae-2244-4230-b401-59bac6ff5f05",
+      "name": "Edit Fields3"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "${CRM_BASE_URL}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"model\": \"crm.lead\",\n    \"method\": \"create\",\n    \"args\": [{\n  \"name\": \"{{ $node['Prepare_Lead_Payload1'].json.first_name }} {{ $node['Prepare_Lead_Payload1'].json.last_name }} — {{ $node['Prepare_Lead_Payload1'].json.company_name }}\",\n  \"contact_name\": \"{{ $node['Prepare_Lead_Payload1'].json.first_name }} {{ $node['Prepare_Lead_Payload1'].json.last_name }}\",\n  \"email_from\": \"{{ $node['Prepare_Lead_Payload1'].json.email }}\",\n  \"partner_name\": \"{{ $node['Prepare_Lead_Payload1'].json.company_name }}\",\n  \"function\": \"{{ $node['Prepare_Lead_Payload1'].json.job_title }}\",\n  \"website\": \"{{ $('Build_Email_Context1').item.json.company_website }}\",\n  \"x_country\": \"{{ $node['Prepare_Lead_Payload1'].json.country }}\",\n  \"x_seniority\": \"{{ $('Build_Email_Context1').item.json.seniority }}\",\n  \"x_department\":\"{{ $('Build_Email_Context1').item.json.company_industry}}\",\n  \"x_industry\": \"{{ $node['Template_Email_Generator'].json.company_industry }}\",\n  \n  \"x_lead_status\": \"Prospect\",\n\n  \"description\": \"x_industry: {{ $('Build_Email_Context1').item.json.company_industry }}\\nCampaign ID: {{ $node['Prepare_Lead_Payload1'].json.campaign_id }}\\nSource: Instantly outreach\",\n\n  \"stage_id\": 1,\n  \"priority\": \"0\"\n}],\n    \"kwargs\": {}\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        6624,
+        576
+      ],
+      "id": "c4bad0e6-7dcf-4b3c-988c-af1440b5eb60",
+      "name": "CRM_Create_Lead",
+      "alwaysOutputData": false,
+      "credentials": {
+        "httpBasicAuth": {
+          "name": "CRM credential"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+        "options": {
+          "maxTokensToSample": 50,
+          "temperature": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        480,
+        992
+      ],
+      "id": "8212a6b1-84b5-4e7d-a2b5-d5b1a3fece21",
+      "name": "Groq_TZ_Model1",
+      "credentials": {
+        "groqApi": {
+          "name": "LLM provider credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nreturn items.map(item => {\n  const d = item.json;\n  \n  return {\n    json: {\n      // Normalize all field names to lowercase standard\n      first_name: d['First Name'] || d.first_name || d.firstName || '',\n      last_name: d['Last Name'] || d.last_name || d.lastName || '',\n      fullName: `${d['First Name'] || ''} ${d['Last Name'] || ''}`.trim(),\n      position: d.Title || d.position || d.job_title || '',\n      job_title: d.Title || d.position || d.job_title || '',\n      email: d.Email || d.email || '',\n      orgName: d['Company Name'] || d.orgName || d.company_name || '',\n      company_name: d['Company Name'] || d.orgName || d.company_name || '',\n      orgIndustry: d.Industry || d.orgIndustry || d.company_industry || '',\n      company_industry: d.Industry || d.orgIndustry || d.company_industry || '',\n      orgWebsite: d.Website || d.orgWebsite || d.company_website || '',\n      company_website: d.Website || d.orgWebsite || d.company_website || '',\n      linkedinUrl: d['Person Linkedin Url'] || d.linkedinUrl || d.person_linkedin || '',\n      person_linkedin: d['Person Linkedin Url'] || d.linkedinUrl || d.person_linkedin || '',\n      orgCity: d['Company City'] || d.City || d.orgCity || d.city || '',\n      city: d.City || d['Company City'] || d.orgCity || d.city || '',\n      orgState: d.State || d['Company State'] || d.orgState || d.state || '',\n      state: d.State || d['Company State'] || d.orgState || d.state || '',\n      // Fix country — use capitalized Country field first\n      country: (d.Country && d.Country !== 'Unknown' ? d.Country : null) ||\n               (d['Company Country'] && d['Company Country'] !== 'Unknown' ? d['Company Country'] : null) ||\n               d.country || 'Unknown',\n      orgCountry: d.Country || d['Company Country'] || d.orgCountry || '',\n      seniority: d.Seniority || d.seniority || '',\n      // Keep all original fields too\n      ...d\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2848,
+        640
+      ],
+      "id": "18d9562e-c871-4fb9-b6af-3508b7a50a5c",
+      "name": "Normalize_Lead_Fields"
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead = $('Build_Email_Context1').item.json;\nconst context = $('person_context_generator1').item.json.output || '';\n\nconst first_name = lead.first_name || 'there';\nconst last_name = lead.last_name || '';\nconst company_name = lead.company_name || 'your company';\nconst job_title = lead.job_title || 'professional';\nconst seniority = lead.seniority || '';\nconst industry = (lead.company_industry || '').toLowerCase();\nconst campaign_id = lead.campaign_id || '';\n\nfunction selectCaseStudy(industry, context) {\n  const ind = industry.toLowerCase();\n  const ctx = context.toLowerCase();\n\n  if (ind.includes('bank') || ind.includes('financ') || ind.includes('bfsi') || ind.includes('insurance') || ind.includes('lending') || ind.includes('credit') || ctx.includes('bank') || ctx.includes('financ')) {\n    return { name: \"Stryn - AI-Powered Decision Engine for Banks\", sector: \"BFSI\", problem: \"converting vast amounts of customer, transaction, and risk data into timely growth decisions\", impact: \"16% increase in loan disbursements and 13% conversion lift for retail banking clients\" };\n  }\n  if (ind.includes('account') || ind.includes('audit') || ind.includes('tax') || ind.includes('bookkeep') || ind.includes('cpa') || ind.includes('erp') || ctx.includes('account') || ctx.includes('financial operations')) {\n    return { name: \"Stryn - AI-Powered Decision Engine for Banks\", sector: \"BFSI / Accounting\", problem: \"converting vast amounts of financial data into timely decisions and identifying growth opportunities\", impact: \"16% increase in operational efficiency and significant reduction in manual financial processing\" };\n  }\n  if (ind.includes('manufactur') || ind.includes('industrial') || ind.includes('production') || ctx.includes('manufactur')) {\n    return { name: \"AI-Inspect & Predictive Maintenance\", sector: \"Manufacturing\", problem: \"human error in quality inspections and costly downtime due to unexpected machine failures\", impact: \"84% reduction in maintenance costs and enhanced compliance\" };\n  }\n  if (ind.includes('health') || ind.includes('medical') || ind.includes('pharma') || ctx.includes('health') || ctx.includes('medical')) {\n    return { name: \"MediBot\", sector: \"Healthcare\", problem: \"lack of accessible and reliable preliminary medical guidance for patients\", impact: \"reduced unnecessary hospital visits and 24/7 reliable health insights\" };\n  }\n  if (ind.includes('retail') || ind.includes('ecommerce') || ind.includes('e-commerce') || ctx.includes('retail') || ctx.includes('ecommerce')) {\n    return { name: \"HoloBox (AI + AR)\", sector: \"Retail & E-Commerce\", problem: \"low customer engagement with traditional static marketing\", impact: \"30% increase in customer engagement and 25% boost in sales conversion\" };\n  }\n  if (ind.includes('agri') || ind.includes('farm') || ind.includes('warehouse') || ctx.includes('agri') || ctx.includes('supply chain')) {\n    return { name: \"Crop2Cash\", sector: \"Agriculture\", problem: \"manual inventory discrepancies and lack of real-time tracking in warehouse management\", impact: \"30% increase in efficiency and 40% reduction in operational costs\" };\n  }\n  if (ind.includes('tech') || ind.includes('software') || ind.includes('saas') || ind.includes('design') || ctx.includes('software') || ctx.includes('tech')) {\n    return { name: \"CANVA8\", sector: \"Technology & Design\", problem: \"time-consuming manual conversion of design mockups into production-ready code\", impact: \"100% reduction in repetitive manual coding tasks\" };\n  }\n  return { name: \"Stryn - AI-Powered Decision Engine for Banks\", sector: \"BFSI\", problem: \"converting vast amounts of data into timely growth decisions\", impact: \"16% increase in loan disbursements and significant operational improvements\" };\n}\n\nconst cs = selectCaseStudy(industry, context);\n\nfunction getSeniorityLabel(seniority, job_title) {\n  const s = (seniority + ' ' + job_title).toLowerCase();\n  if (s.includes('founder') || s.includes('owner') || s.includes('ceo') || s.includes('president')) return 'founder and business leader';\n  if (s.includes('director') || s.includes('vp') || s.includes('vice president') || s.includes('svp')) return 'senior executive';\n  if (s.includes('manager') || s.includes('head')) return 'team leader';\n  return 'senior professional';\n}\n\nconst seniority_label = getSeniorityLabel(seniority, job_title);\n\nconst main_email_introduction = \"Hello \" + first_name + \",\\n\\nI hope you are doing well.\\n\\nMost banks assume their AI initiatives stall because of the algorithms. They don't. They stall because the data underneath isn't ready and fragmented across core banking, risk, compliance, CRM and treasury systems.\\n\\nThe result: analytics teams burn 70% of their time cleaning data, reporting cycles drag for weeks and AI models never make it past the pilot stage.\";\n\nconst main_email_value_proposition = \"Stryn solves this at the foundation. It's a metadata-driven data core that unifies every data point in your bank into one governed, AI-ready source of truth with built-in lineage regulators trust (Basel III, IFRS 9, AML).\\n\\nOur team will be visiting the United States from mid-September through October 2026 and I would welcome the opportunity to meet with you. A face-to-face conversation would be a great way to explore how AI-driven decision intelligence can support your bank's growth.\\n\\nKindly review attached case study.\";\n\nconst main_email_call_to_action = \"Worth a 20-minute look at how it works?\";\n\nconst followup_1_introduction = \"Hello \" + first_name +\",\\n\\nFollowing up on my last note. One number that tends to get attention with finance and ops leaders.\";\n\nconst followup_1_value_proposition = \"Banks running Stryn cut data operations costs by 30-40% by replacing a stack of fragmented, overlapping data tools with a single intelligent core.\\n\\nInstead of paying multiple vendors to move and clean the same data repeatedly, you get one governed platform that unifies core banking, risk, compliance, CRM and treasury and makes all of it AI-ready by design.\";\n\nconst followup_1_call_to_action = \"Enterprise capability, without the enterprise price tag.\\n\\nCould I show you the numbers on a quick call?\";\n\nconst followup_2_introduction = \"Hello \" + first_name + \",\\n\\nThought a real example might be more useful than another pitch.\";\n\nconst followup_2_value_proposition = \"A listed bank recently moved to Stryn and saw : \"\n \"• 4× faster data readiness.\"\n \"• Full lineage traceability for audit and compliance.\"\n \"• 35% improvement in prediction accuracy for risk and fraud models.\\n\\nThe shift wasn't a new AI tool; it was fixing the data foundation everything else depends on. Stryn unified their systems, automated governance, and made every dataset prediction-ready.\";\n\nconst followup_2_call_to_action = `Tecblic team brings 7+ years' experience in AI for BFSI and is trusted by leading institutions globally. Open to seeing whether similar results are realistic for ${company_name}?`;\n\n\nreturn [{\n  json: {\n    email: lead.email || '',\n    first_name: first_name,\n    last_name: last_name,\n    company_name: company_name,\n    job_title: job_title,\n    seniority: seniority,\n    company_industry: industry,\n    city: lead.city || '',\n    state: lead.state || '',\n    country: lead.country || '',\n    campaign_id: campaign_id,\n    person_linkedin: lead.person_linkedin || '',\n    company_website: lead.company_website || '',\n    main_email_introduction: main_email_introduction,\n    main_email_value_proposition: main_email_value_proposition,\n    main_email_call_to_action: main_email_call_to_action,\n    followup_1_introduction: followup_1_introduction,\n    followup_1_value_proposition: followup_1_value_proposition,\n    followup_1_call_to_action: followup_1_call_to_action,\n    followup_2_introduction: followup_2_introduction,\n    followup_2_value_proposition: followup_2_value_proposition,\n    followup_2_call_to_action: followup_2_call_to_action,\n    case_study_used: cs.name,\n    case_study_sector: cs.sector,\n    _prepared_at: new Date().toISOString(),\n    _lead_source: 'template_v1'\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5600,
+        800
+      ],
+      "id": "ab675b51-8a43-4ad3-a724-6f5a38c7dba6",
+      "name": "Template_Email_Generator"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        5328,
+        800
+      ],
+      "id": "9448fffa-295b-4555-a5db-a53750643f37",
+      "name": "Wait",
+      "webhookId": "18187d84-21e9-41f8-b81a-ec48c654fd76"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        7104,
+        832
+      ],
+      "id": "91194c98-81a5-4edd-a3b7-c9c56feaecb4",
+      "name": "Wait3",
+      "webhookId": "fff0cf39-3a64-449e-a878-d5c8e75021f2"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "16sRv3HADBexauT8nlOvA4khhNNgY4LL7kGgbc3vKvzU",
+          "mode": "list",
+          "cachedResultName": "Lead_Processing_Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<SPREADSHEET_ID>"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 345773386,
+          "mode": "list",
+          "cachedResultName": "Lead_Processing_Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<SPREADSHEET_ID>"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "email",
+              "lookupValue": "={{ $json.email }}"
+            },
+            {
+              "lookupColumn": "campaign_id",
+              "lookupValue": "={{ $json.campaign_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        6272,
+        816
+      ],
+      "id": "fdf4af2e-891f-4af5-a026-fea20938901d",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a2d075c0-1445-4627-b41b-0e50a4b52746",
+              "leftValue": "={{ $json.check_processed }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        6800,
+        816
+      ],
+      "id": "7b4cf432-d90a-4e78-8972-32ca4ae5a0bf",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "${CRM_BASE_URL}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"email\": \"{{ $json.email }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        6112,
+        560
+      ],
+      "id": "02535a00-def7-41d6-adc7-c2ff8a7dbe53",
+      "name": "Search_Lead",
+      "credentials": {
+        "httpBasicAuth": {
+          "name": "CRM credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a7b43b32-a8b7-409c-9730-9322dbf224de",
+              "leftValue": "={{$json.status === \"success\"}}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        6320,
+        560
+      ],
+      "id": "2f7c0d9d-e7a3-4cc4-9995-e515dd056021",
+      "name": "Lead_Found"
+    },
+    {
+      "parameters": {
+        "jsCode": "const payload = $('Prepare_Lead_Payload1').first().json;\nconst odoo = $json;\n\nreturn [{\n  json: {\n    ...payload,\n    crm_record_id: odoo.record_id,\n    crm_status: \"created\"\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6848,
+        576
+      ],
+      "id": "a951fe6b-98e2-4cf5-a1dc-298e17e5b09c",
+      "name": "Build_New_Lead_Record"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "${CRM_BASE_URL}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"lead_id\": {{ $json.crm_record_id }},\n    \"x_lead_status\": \"Email Sent\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        7808,
+        432
+      ],
+      "id": "188916a9-2c35-4024-ad98-9715ade7d812",
+      "name": "Update_Lead_Status",
+      "credentials": {
+        "httpBasicAuth": {
+          "name": "CRM credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const payload = $('Prepare_Lead_Payload1').first().json;\nconst search = $json;\n\nreturn [{\n  json: {\n    ...payload,\n    crm_record_id: search.record_id,\n    crm_status: \"exists\"\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6704,
+        368
+      ],
+      "id": "16d33e03-b6cb-42a1-b13f-646f0571a515",
+      "name": "Build_Existing_Lead_Record"
+    },
+    {
+      "parameters": {
+        "jsCode": "let leadData;\n\ntry {\n  leadData = $('Build_Existing_Lead_Record').first().json;\n} catch (e) {\n  leadData = $('Build_New_Lead_Record').first().json;\n}\n\nreturn [{\n  json: {\n    ...$json,              // Instantly response\n    crm_record_id: leadData.crm_record_id,\n    crm_status: leadData.crm_status,\n    email: leadData.email,\n    company_name: leadData.company_name\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        7600,
+        432
+      ],
+      "id": "3bad888c-b2e2-4c77-9827-4f4e35c8c498",
+      "name": "Preserve_Odoo_Context Code"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "da4ee18d-8ce3-4eae-bfad-f5d38ab9dd06",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "false",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        6016,
+        1232
+      ],
+      "id": "3244145e-9648-4208-a379-283f3eaf7b8f",
+      "name": "If2"
+    }
+  ],
+  "connections": {
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "Client_Data1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get many campaigns",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check If Already Processed": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read_Processed_Log": {
+      "main": [
+        [
+          {
+            "node": "Check_If_Lead_Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check_If_Lead_Done": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build_Email_Context1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write_To_Log": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark_Lead_Done": {
+      "main": [
+        [
+          {
+            "node": "Write_To_Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark_Lead_Failed": {
+      "main": [
+        [
+          {
+            "node": "Write_To_Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Client_Data1": {
+      "main": [
+        [
+          {
+            "node": "Normalize_Lead_Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code_GroupByCountry1": {
+      "main": [
+        [
+          {
+            "node": "Compare and Filter Countries1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many campaigns": {
+      "main": [
+        [
+          {
+            "node": "Extract Campaign Countries1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Campaign Countries1": {
+      "main": [
+        [
+          {
+            "node": "Compare and Filter Countries1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare and Filter Countries1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over countries1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Timezone_Resolver1": {
+      "main": [
+        [
+          {
+            "node": "IF_Needs_AI_Timezone1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Needs_AI_Timezone1": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "TZ_Direct_Pass1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate_AI_Timezone1": {
+      "main": [
+        [
+          {
+            "node": "Prep_Campaign_Create1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TZ_Direct_Pass1": {
+      "main": [
+        [
+          {
+            "node": "Prep_Campaign_Create1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prep_Campaign_Create1": {
+      "main": [
+        [
+          {
+            "node": "match_instantly_TZ1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor1": {
+      "main": [
+        [
+          {
+            "node": "Validate_AI_Timezone1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Campaign_Exists1": {
+      "main": [
+        [
+          {
+            "node": "Campaign_Already_Existed1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Timezone_Resolver1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Campaign_Already_Existed1": {
+      "main": [
+        [
+          {
+            "node": "Lead_data_collection1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check_Campaign_Exists1": {
+      "main": [
+        [
+          {
+            "node": "IF_Campaign_Exists1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Check_Campaign_Exists1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get_All_Campaigns1": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Wait6": {
+      "main": [
+        [
+          {
+            "node": "Get_All_Campaigns1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead_data_collection1": {
+      "main": [
+        [
+          {
+            "node": "flatten_leads1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "match_instantly_TZ1": {
+      "main": [
+        [
+          {
+            "node": "random_subject1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build_Email_Context1": {
+      "main": [
+        [
+          {
+            "node": "Wait11",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "person_context_generator1": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare_Lead_Payload1": {
+      "main": [
+        [
+          {
+            "node": "Search_Lead",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add lead to campaign": {
+      "main": [
+        [
+          {
+            "node": "Preserve_Odoo_Context Code",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark_Lead_Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Campaign Payload1": {
+      "main": [
+        [
+          {
+            "node": "country_mapping1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "random_subject1": {
+      "main": [
+        [
+          {
+            "node": "Build Campaign Payload1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "country_mapping1": {
+      "main": [
+        [
+          {
+            "node": "create_campaign1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over countries1": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Wait6",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create_campaign1": {
+      "main": [
+        [
+          {
+            "node": "inject_campaign_id1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model8": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "person_context_generator1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait11": {
+      "main": [
+        [
+          {
+            "node": "person_context_generator1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Launch a campaign1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over countries1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Launch a campaign1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "inject_campaign_id1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over countries1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "flatten_leads1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "flatten_leads1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields3": {
+      "main": [
+        [
+          {
+            "node": "Read_Processed_Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CRM_Create_Lead": {
+      "main": [
+        [
+          {
+            "node": "Build_New_Lead_Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq_TZ_Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information Extractor1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize_Lead_Fields": {
+      "main": [
+        [
+          {
+            "node": "Code_GroupByCountry1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Template_Email_Generator": {
+      "main": [
+        [
+          {
+            "node": "Prepare_Lead_Payload1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Template_Email_Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait3": {
+      "main": [
+        [
+          {
+            "node": "Add lead to campaign",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Check If Already Processed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Wait3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search_Lead": {
+      "main": [
+        [
+          {
+            "node": "Lead_Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead_Found": {
+      "main": [
+        [
+          {
+            "node": "Build_Existing_Lead_Record",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "CRM_Create_Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build_New_Lead_Record": {
+      "main": [
+        [
+          {
+            "node": "Add lead to campaign",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update_Lead_Status": {
+      "main": [
+        [
+          {
+            "node": "Mark_Lead_Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build_Existing_Lead_Record": {
+      "main": [
+        [
+          {
+            "node": "Add lead to campaign",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preserve_Odoo_Context Code": {
+      "main": [
+        [
+          {
+            "node": "Update_Lead_Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [],
+        []
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "8e2631e64f8e2ee0c1b59e85235270f5d22a54a9bfa22cfac1466739c7b72589"
+  }
+}

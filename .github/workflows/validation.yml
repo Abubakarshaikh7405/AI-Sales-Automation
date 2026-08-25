@@ -1,0 +1,37 @@
+name: Repository Validation
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate Python syntax
+        run: python -m compileall -q 01-lead-acquisition 02-ai-outreach
+
+      - name: Validate JSON workflow files
+        shell: python
+        run: |
+          import json
+          from pathlib import Path
+
+          for path in Path(".").rglob("*.json"):
+              with path.open(encoding="utf-8") as f:
+                  json.load(f)
+              print(f"Validated {path}")
+
+      - name: Install test dependencies
+        run: python -m pip install -e ".[dev]"
+
+      - name: Run tests
+        run: pytest

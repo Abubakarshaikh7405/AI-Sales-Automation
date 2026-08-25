@@ -1,0 +1,8 @@
+{
+  "person_id": "person_example_001",
+  "first_name": "John",
+  "last_name": "Doe",
+  "email": "alex@example.com",
+  "company_name": "Example Technologies",
+  "country": "United States"
+}
